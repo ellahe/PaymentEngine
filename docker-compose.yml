@@ -1,0 +1,32 @@
+﻿services:
+  redis:
+    image: redis:7-alpine
+    container_name: paymentengine-redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - paymentengine-redis-data:/data
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: paymentengine-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      # Local development credentials only. Override in real environments and never commit real secrets.
+      RABBITMQ_DEFAULT_USER: paymentengine
+      RABBITMQ_DEFAULT_PASS: paymentengine
+    volumes:
+      - paymentengine-rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  paymentengine-redis-data:
+  paymentengine-rabbitmq-data:

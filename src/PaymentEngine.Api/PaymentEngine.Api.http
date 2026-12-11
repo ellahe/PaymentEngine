@@ -1,0 +1,17 @@
+﻿@PaymentEngine.Api_HostAddress = http://localhost:5058
+
+GET {{PaymentEngine.Api_HostAddress}}/openapi/v1.json
+Accept: application/json
+
+###
+
+POST {{PaymentEngine.Api_HostAddress}}/api/transfers
+Content-Type: application/json
+
+{
+  "sourceAccountId": "00000000-0000-0000-0000-000000000001",
+  "destinationAccountId": "00000000-0000-0000-0000-000000000002",
+  "amount": 10.00
+}
+
+###

@@ -1,0 +1,15 @@
+﻿<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PaymentEngine.Api/PaymentEngine.Api.csproj" />
+    <Project Path="src/PaymentEngine.Application/PaymentEngine.Application.csproj" />
+    <Project Path="src/PaymentEngine.Domain/PaymentEngine.Domain.csproj" />
+    <Project Path="src/PaymentEngine.Infrastructure/PaymentEngine.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PaymentEngine.Api.Tests/PaymentEngine.Api.Tests.csproj" />
+    <Project Path="tests/PaymentEngine.Domain.Tests/PaymentEngine.Domain.Tests.csproj" />
+    <Project Path="tests/PaymentEngine.Infrastructure.Tests/PaymentEngine.Infrastructure.Tests.csproj" />
+  </Folder>
+</Solution>
+
+
