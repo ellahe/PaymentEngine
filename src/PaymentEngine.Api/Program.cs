@@ -21,6 +21,16 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+if (app.Environment.IsDevelopment())
+{
+    await app.Services.MigrateDatabaseAsync();
+}
+
+if (app.Environment.IsDevelopment())
+{
+    await app.Services.SeedDevelopmentDataAsync();
+}
+
 // Configure the HTTP request pipeline.
 app.UseMiddleware<IdempotencyMiddleware>();
 app.UseExceptionHandler();

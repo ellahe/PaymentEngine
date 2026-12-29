@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using PaymentEngine.Application.Abstractions;
 using PaymentEngine.Application.Abstractions.Outbox;
+using PaymentEngine.Domain.Accounts;
 using PaymentEngine.Infrastructure.Outbox;
 using PaymentEngine.Infrastructure.Persistence;
 using PaymentEngine.Infrastructure.Persistence.Repositories;
@@ -45,5 +46,53 @@ public static partial class DependencyInjection
         services.AddHostedService<OutboxPublisherWorker>();
 
         return services;
+    }
+
+    public static async Task MigrateDatabaseAsync(
+    this IServiceProvider services)
+    {
+        await using var scope = services.CreateAsyncScope();
+
+        var dbContext = scope.ServiceProvider
+            .GetRequiredService<PaymentEngineDbContext>();
+
+        await dbContext.Database.MigrateAsync();
+    }
+
+    public static async Task SeedDevelopmentDataAsync(
+    this IServiceProvider services)
+    {
+        await using var scope = services.CreateAsyncScope();
+
+        var dbContext = scope.ServiceProvider
+            .GetRequiredService<PaymentEngineDbContext>();
+
+        var sourceId = PaymentAccountId.FromGuid(
+            Guid.Parse("11111111-1111-1111-1111-111111111111"));
+
+        var destinationId = PaymentAccountId.FromGuid(
+            Guid.Parse("22222222-2222-2222-2222-222222222222"));
+
+        var accountsToAdd = new List<PaymentAccount>();
+
+        if (!await dbContext.PaymentAccounts.AnyAsync(x => x.Id == sourceId))
+        {
+            var sourceAccount = PaymentAccount.Create(sourceId);
+            sourceAccount.Credit(10000m);
+            accountsToAdd.Add(sourceAccount);
+        }
+
+        if (!await dbContext.PaymentAccounts.AnyAsync(x => x.Id == destinationId))
+        {
+            var destinationAccount = PaymentAccount.Create(destinationId);
+            destinationAccount.Credit(10000m);
+            accountsToAdd.Add(destinationAccount);
+        }
+
+        if (accountsToAdd.Count > 0)
+        {
+            dbContext.PaymentAccounts.AddRange(accountsToAdd);
+            await dbContext.SaveChangesAsync();
+        }
     }
 }
